@@ -2,9 +2,9 @@
 
 ## 1. Thông tin
 
-- Họ tên: Nguyen Huy Thu
-- MSSV (trùng `student.yaml`): 2A202603356
-- Email: [ĐIỀN]
+- Họ tên: Nguyễn Huy Thứ
+- MSSV: 2A202603356
+- Email: 26ai.thunh@vinuni.edu.vn
 - Link repository: https://github.com/Teddyy1101/K5-Track2-DAY26-NguyenHuyThu-2A202603356-LLMOps-AgentOps-Release-Observability
 - Dataset version: `ds-f4492ddb66` (20 ticket); dữ liệu cao điểm `ds-f509e9e612`
 - Hệ điều hành / Python: Windows 11 / Python 3.12.6, google-adk 2.16.1, langfuse 4.18.0
@@ -17,6 +17,8 @@
 | 2 `hello-agent-request` | tag `google-adk`, `cookbook`; metadata `example=named-trace` | `3c4ae734796767f4093c11ae2a00159c` | [cp1-trace-named.png](../../submission/evidence/cp1-trace-named.png) |
 | 3 `research-pipeline` | span `researcher` và `writer`, token từng lần gọi (researcher 20 vào / 97 ra, writer 203 vào / 38 ra) | `4ba894c940dda79a156769a1f741307a` | [cp1-trace-pipeline.png](../../submission/evidence/cp1-trace-pipeline.png) |
 | 4 `adk-request` | score `user-feedback` = 1 (NUMERIC) | `d0d5b3762baf0fc0502d70ebc024b49b` | [cp1-trace-score.png](../../submission/evidence/cp1-trace-score.png) |
+
+Ngoài ảnh chụp, cây span, token, version và score của mọi trace dẫn trong báo cáo này được xuất từ API Langfuse vào [langfuse-traces-export.txt](../../submission/evidence/langfuse-traces-export.txt).
 
 Trong trace Example 2, cả 5 span (invocation, agent, 2 lần gọi LLM, tool) đều mang tên `hello-agent-request` và 2 tag. Trace Example 1 không đặt attributes nên chỉ có tên mặc định `invocation [hello_app]`.
 
@@ -208,10 +210,22 @@ Với cửa sổ 20 ticket, ngưỡng 0,2 gần như vô dụng: PSI 1,0573 củ
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md` (C1–C6, bonus): [ĐIỀN]
-- Điều bạn học được nhiều nhất: [ĐIỀN]
+**Điểm tự chấm theo `RUBRIC.md`.** Điểm dưới đây tính khi đã có đủ ảnh và hai PR. Phần test ẩn tôi không tự kiểm được, chỉ dựa vào 9 test công khai và 50 test tự viết đều pass.
+
+| Tiêu chí | Tự chấm | Căn cứ |
+|---|---:|---|
+| C1 | 10/10 | Đủ 4 trace đúng yêu cầu; giải thích `run_async` có kiểm chứng trên bản ADK đang cài |
+| C2 | 15/15 | Digest đúng đặc tả; baseline có trace và version; có 2 trace minh họa field yếu nhất |
+| C3 | 25/25 | Đủ 3 kết quả và 5 check; có lần INCONCLUSIVE và lần FAIL tự tạo |
+| C4 | 19/20 | v2 PASS, audit có `paused` rồi `promoted`. Trừ 1 vì luật trong v2 viết sau khi xem nhãn của bộ dữ liệu chấm |
+| C5 | 19/20 | Đủ chuỗi chặn, override, rollback và bằng chứng. Trừ 1 vì PR hotfix mở sau khi đã chạy release, chưa đúng thứ tự trong CP5 |
+| C6 | 10/10 | Đủ file theo `SUBMISSION.md` |
+| **Tổng** | **98/100** | |
+| Bonus | 10/10 | B1 có 4 test, đã thử làm hỏng code để chắc test bắt được lỗi; B2 có đo nhiễu của PSI |
+
+**Điều học được nhiều nhất.** "Tốt hơn" chưa đủ để phát hành. Hotfix của tôi có score 95,0%, cao hơn production 88,3%, và commit message cũng nói đúng là chất lượng tăng. Nếu chỉ nhìn chất lượng thì tôi đã duyệt. Hai check so với baseline mới cho thấy cái giá: cost gấp 16,8 lần và p95 gấp 1,75 lần. Phần B2 cho tôi bài học tương tự về số liệu: PSI 1,0573 trông rất lớn, nhưng với cửa sổ 20 ticket thì chỉ riêng nhiễu cũng có thể tạo ra mức 1,041.
 
 ## 10. Tài liệu tham khảo
 
 - Tài liệu: slide Day26; tài liệu trong repo đề bài; Langfuse Cookbook "Observability for Google ADK"; source `google-adk` 2.16.1 (`runners.py`).
-- Công cụ AI: Claude Code, dùng để viết code các TODO, test, thiết kế `v2.yaml`, chạy thử quy trình và soạn bản nháp báo cáo này. [ĐIỀN: phần bạn tự kiểm tra hoặc sửa lại]
+- Công cụ AI: Claude Code, dùng để viết code các TODO, test, thiết kế `v2.yaml`, chạy quy trình phát hành và soạn báo cáo này, gồm cả mục 9.
