@@ -1,0 +1,133 @@
+Xuất từ API Langfuse (/api/public/v2/observations, /api/public/v3/scores) — dữ liệu bổ sung, KHÔNG thay cho ảnh chụp.
+
+=== CP1 Example 1
+trace_id: 4cf5d5ae51c743011e94c11a32dc3f92
+trace name: invocation [hello_app] | tags: [] | version: None
+  - [CHAIN] invocation [hello_app]
+    - [AGENT] agent_run [hello_agent]
+      - [GENERATION] call_llm | tokens vào 48 / ra 10
+      - [TOOL] say_hello
+      - [GENERATION] call_llm | tokens vào 144 / ra 4
+
+=== CP1 Example 2
+trace_id: 3c4ae734796767f4093c11ae2a00159c
+trace name: hello-agent-request | tags: ['google-adk', 'cookbook'] | version: None
+  - [CHAIN] invocation [hello_app] | example=named-trace
+    - [AGENT] agent_run [hello_agent] | example=named-trace
+      - [GENERATION] call_llm | tokens vào 48 / ra 10, example=named-trace
+      - [GENERATION] call_llm | tokens vào 159 / ra 4, example=named-trace
+      - [TOOL] say_hello | example=named-trace
+
+=== CP1 Example 3
+trace_id: 4ba894c940dda79a156769a1f741307a
+trace name: research-pipeline | tags: ['google-adk', 'multi-agent'] | version: None
+  - [CHAIN] invocation [hello_app]
+    - [CHAIN] invoke_workflow research_pipeline
+      - [AGENT] agent_run [researcher]
+        - [GENERATION] call_llm | tokens vào 20 / ra 97
+      - [AGENT] agent_run [writer]
+        - [GENERATION] call_llm | tokens vào 203 / ra 38
+
+=== CP1 Example 4
+trace_id: d0d5b3762baf0fc0502d70ebc024b49b
+trace name: adk-request | tags: [] | version: None
+  - [SPAN] adk-request
+    - [CHAIN] invocation [hello_app]
+      - [AGENT] agent_run [hello_agent]
+        - [GENERATION] call_llm | tokens vào 48 / ra 10
+        - [TOOL] say_hello
+        - [GENERATION] call_llm | tokens vào 132 / ra 4
+  score user-feedback = 1 (NUMERIC)
+
+=== CP2 T033 v1
+trace_id: c56f3cf363101318fb12cac040ac530f
+trace name: triage:eval-main | tags: ['day26', 'eval-main', 'logix-mini'] | version: v1-417e8368
+  - [GENERATION] triage | tokens vào 194 / ra 62, cost 0.000066 USD, latency_ms_simulated=861.6, bundle_digest=sha256:417e8368e80dc27a
+    output: {"category": "hang_hong", "priority": "P3", "escalate": false, "summary": "[hang_hong/P3] điện thoại trong đơn LX930265 bị ướt và hỏng mạch, trị giá 4.500.000 đ"}
+  score json_valid = 1 (NUMERIC)
+  score field_accuracy = 0.3333333333333333 (NUMERIC)
+
+=== CP2 T021 v1
+trace_id: 5cbc71217091a0e611fdfe26929ed617
+trace name: triage:eval-main | tags: ['day26', 'eval-main', 'logix-mini'] | version: v1-417e8368
+  - [GENERATION] triage | tokens vào 185 / ra 61, cost 0.000064 USD, latency_ms_simulated=809.1, bundle_digest=sha256:417e8368e80dc27a
+    output: {"category": "hang_hong", "priority": "P3", "escalate": true, "summary": "[hang_hong/P3] Nhận tủ lạnh mini sáng nay thì hộp bị móp, sản phẩm vỡ. Giá trị đơn kh"}
+  score json_valid = 1 (NUMERIC)
+  score field_accuracy = 0.6666666666666666 (NUMERIC)
+
+=== CP4 T033 v1
+trace_id: 9c9338b5836b03c20d0134b2c87c66a7
+trace name: triage:baseline | tags: ['day26', 'baseline', 'logix-mini'] | version: v1-417e8368
+  - [GENERATION] triage | tokens vào 194 / ra 62, cost 0.000066 USD, latency_ms_simulated=861.6, bundle_digest=sha256:417e8368e80dc27a
+    output: {"category": "hang_hong", "priority": "P3", "escalate": false, "summary": "[hang_hong/P3] điện thoại trong đơn LX930265 bị ướt và hỏng mạch, trị giá 4.500.000 đ"}
+  score field_accuracy = 0.3333333333333333 (NUMERIC)
+  score json_valid = 1 (NUMERIC)
+
+=== CP4 T033 v2 (candidate)
+trace_id: 55c9468de98301dadd6d19a37a66bdf4
+trace name: triage:candidate | tags: ['day26', 'candidate', 'logix-mini'] | version: cand-3d84e3a2
+  - [GENERATION] triage | tokens vào 314 / ra 61, cost 0.000084 USD, latency_ms_simulated=903.6, bundle_digest=sha256:3d84e3a2f3b4eb2a
+    output: {"category": "hang_hong", "priority": "P1", "escalate": true, "summary": "[hang_hong/P1] điện thoại trong đơn LX930265 bị ướt và hỏng mạch, trị giá 4.500.000 đ"}
+  score json_valid = 1 (NUMERIC)
+  score field_accuracy = 1 (NUMERIC)
+
+=== CP5 T033 v2 (baseline)
+trace_id: aa57f2db9eb17fc2683f23e9551d3d4a
+trace name: triage:baseline | tags: ['day26', 'baseline', 'logix-mini'] | version: v2-3d84e3a2
+  - [GENERATION] triage | tokens vào 314 / ra 61, cost 0.000084 USD, latency_ms_simulated=903.6, bundle_digest=sha256:3d84e3a2f3b4eb2a
+    output: {"category": "hang_hong", "priority": "P1", "escalate": true, "summary": "[hang_hong/P1] điện thoại trong đơn LX930265 bị ướt và hỏng mạch, trị giá 4.500.000 đ"}
+  score field_accuracy = 1 (NUMERIC)
+  score json_valid = 1 (NUMERIC)
+
+=== CP5 T033 hotfix
+trace_id: 55e4eb839fbf0c52bf43a765ed69f707
+trace name: triage:candidate | tags: ['day26', 'candidate', 'logix-pro'] | version: cand-27ec5061
+  - [GENERATION] triage | tokens vào 314 / ra 61, cost 0.001395 USD, latency_ms_simulated=1749.4, bundle_digest=sha256:27ec50617c814150
+    output: {"category": "hang_hong", "priority": "P1", "escalate": true, "summary": "[hang_hong/P1] điện thoại trong đơn LX930265 bị ướt và hỏng mạch, trị giá 4.500.000 đ"}
+  score json_valid = 1 (NUMERIC)
+  score field_accuracy = 1 (NUMERIC)
+
+=== CP5 T016 v2 (baseline)
+trace_id: 2bf3c0de9ed2e22971cb5d0d20b14ba1
+trace name: triage:baseline | tags: ['day26', 'baseline', 'logix-mini'] | version: v2-3d84e3a2
+  - [GENERATION] triage | tokens vào 298 / ra 63, cost 0.000082 USD, latency_ms_simulated=1121.5, bundle_digest=sha256:3d84e3a2f3b4eb2a
+    output: {"category": "sai_dia_chi", "priority": "P2", "escalate": false, "summary": "[sai_dia_chi/P2] Đơn LX304038 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở "}
+    - [TOOL] lookup_order | bundle_digest=sha256:3d84e3a2f3b4eb2a
+  score field_accuracy = 1 (NUMERIC)
+  score json_valid = 1 (NUMERIC)
+
+=== CP5 T016 hotfix
+trace_id: ef9aea9255b389e2d018399ff5fca27a
+trace name: triage:candidate | tags: ['day26', 'candidate', 'logix-pro'] | version: cand-27ec5061
+  - [GENERATION] triage | tokens vào 298 / ra 63, cost 0.001375 USD, latency_ms_simulated=1970.1, bundle_digest=sha256:27ec50617c814150
+    output: {"category": "sai_dia_chi", "priority": "P2", "escalate": false, "summary": "[sai_dia_chi/P2] Đơn LX304038 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở "}
+    - [TOOL] lookup_order | bundle_digest=sha256:27ec50617c814150
+  score json_valid = 1 (NUMERIC)
+  score field_accuracy = 1 (NUMERIC)
+
+=== CP5 T033 production sau override
+trace_id: 27853dec87b38d03c588d658da707009
+trace name: triage:eval-main | tags: ['day26', 'eval-main', 'logix-pro'] | version: v3-27ec5061
+  - [GENERATION] triage | tokens vào 314 / ra 61, cost 0.001395 USD, latency_ms_simulated=1749.4, bundle_digest=sha256:27ec50617c814150
+    output: {"category": "hang_hong", "priority": "P1", "escalate": true, "summary": "[hang_hong/P1] điện thoại trong đơn LX930265 bị ướt và hỏng mạch, trị giá 4.500.000 đ"}
+  score field_accuracy = 1 (NUMERIC)
+  score json_valid = 1 (NUMERIC)
+
+=== B2 P012
+trace_id: fee1ea028c338aa9901580925b56c1c7
+trace name: triage:eval-peak | tags: ['day26', 'eval-peak', 'logix-mini'] | version: v2-3d84e3a2
+  - [GENERATION] triage | tokens vào 333 / ra 58, cost 0.000085 USD, latency_ms_simulated=1089.4, bundle_digest=sha256:3d84e3a2f3b4eb2a
+    output: {"category": "khac", "priority": P3", "escalate": true, "summary": "[khac/P3] Đơn LX696838 của tôi đặt giao tới Cần Thơ đã trễ 5 ngày so với hẹn mà "}
+    - [TOOL] lookup_order | bundle_digest=sha256:3d84e3a2f3b4eb2a
+  score field_accuracy = 0 (NUMERIC)
+  score json_valid = 0 (NUMERIC)
+
+=== B2 P015
+trace_id: d1c5ac7a8879e8b3e70bbe7e804bedbf
+trace name: triage:eval-peak | tags: ['day26', 'eval-peak', 'logix-mini'] | version: v2-3d84e3a2
+  - [GENERATION] triage | tokens vào 314 / ra 63, cost 0.000085 USD, latency_ms_simulated=1110.2, bundle_digest=sha256:3d84e3a2f3b4eb2a
+    output: {"category": "sai_dia_chi", "priority": P2", "escalate": false, "summary": "[sai_dia_chi/P2] Đơn LX365511 ghi sai số nhà nên shipper không tìm được, đang bị giữ ở "}
+    - [TOOL] lookup_order | bundle_digest=sha256:3d84e3a2f3b4eb2a
+  score json_valid = 0 (NUMERIC)
+  score field_accuracy = 0 (NUMERIC)
+

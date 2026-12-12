@@ -1,0 +1,97 @@
+[2026-12-12 17:58:39 +0700]
+$ python src/run.py make-fault
+Đã tạo release/bundles/v3-hotfix.yaml từ production v2.
+Commit message của đồng nghiệp: "Nâng model để tăng chất lượng phân loại"  ->  digest sha256:27ec50617c814150
+[exit 0]
+
+[2026-12-12 17:58:40 +0700]
+$ python src/run.py diff --a release/bundles/v2.yaml --b release/bundles/v3-hotfix.yaml
+v2.yaml sha256:3d84e3a2f3b4eb2a  vs  v3-hotfix.yaml sha256:27ec50617c814150
+Trường pinned khác nhau: ['model']
+  model:
+    - "logix-mini"
+    + "logix-pro"
+[exit 0]
+
+[2026-12-12 17:58:40 +0700]
+$ python src/run.py ci --candidate release/bundles/v3-hotfix.yaml
+baseline  v2 sha256:3d84e3a2f3b4eb2a
+  n=20 (chấm 20, coverage 100.0%) | score 88.3% [cat 90.0%, pri 80.0%, esc 95.0%] | json_valid 100.0% | tool_err 0.0% | p95 1122 ms | cost/item $0.000082
+candidate v3-hotfix.yaml sha256:27ec50617c814150
+  n=20 (chấm 20, coverage 100.0%) | score 95.0% [cat 95.0%, pri 90.0%, esc 100.0%] | json_valid 100.0% | tool_err 0.0% | p95 1966 ms | cost/item $0.001377
+
+GATE (gate-v1): FAIL
+  [OK ] json_valid_rate          1.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [OK ] score_drop              -0.0667 <= 0.02
+  [X  ] p95_latency_ratio        1.7527 <= 1.3
+  [X  ] cost_ratio              16.7927 <= 2.0
+  - p95_latency_ratio = 1.7527 không đạt <= 1.3
+  - cost_ratio = 16.7927 không đạt <= 2.0
+[exit 1]
+
+[2026-12-12 17:58:40 +0700]
+$ python src/run.py release --candidate release/bundles/v3-hotfix.yaml
+baseline : n=20 (chấm 20, coverage 100.0%) | score 88.3% [cat 90.0%, pri 80.0%, esc 95.0%] | json_valid 100.0% | tool_err 0.0% | p95 1122 ms | cost/item $0.000082
+candidate: n=20 (chấm 20, coverage 100.0%) | score 95.0% [cat 95.0%, pri 90.0%, esc 100.0%] | json_valid 100.0% | tool_err 0.0% | p95 1966 ms | cost/item $0.001377
+
+GATE (gate-v1): FAIL
+  [OK ] json_valid_rate          1.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [OK ] score_drop              -0.0667 <= 0.02
+  [X  ] p95_latency_ratio        1.7527 <= 1.3
+  [X  ] cost_ratio              16.7927 <= 2.0
+  - p95_latency_ratio = 1.7527 không đạt <= 1.3
+  - cost_ratio = 16.7927 không đạt <= 2.0
+
+=> BLOCKED | release rel-de880f70f0 | candidate v3 | production hiện tại: v2
+   evidence: {'baseline': 'submission/reports/rel-de880f70f0-baseline.json', 'candidate': 'submission/reports/rel-de880f70f0-candidate.json', 'gate': 'submission/reports/rel-de880f70f0-gate.json'}
+[exit 0]
+
+[2026-12-12 17:58:47 +0700]
+$ python src/run.py release --candidate release/bundles/v3-hotfix.yaml --override emergency-promotion-v1 --reason Sales yêu cầu phát hành trong tối nay; chấp nhận cost và p95 vượt policy tạm thời, rollback ngay sau khi quan sát --ticket INC-2601
+baseline : n=20 (chấm 20, coverage 100.0%) | score 88.3% [cat 90.0%, pri 80.0%, esc 95.0%] | json_valid 100.0% | tool_err 0.0% | p95 1122 ms | cost/item $0.000082
+candidate: n=20 (chấm 20, coverage 100.0%) | score 95.0% [cat 95.0%, pri 90.0%, esc 100.0%] | json_valid 100.0% | tool_err 0.0% | p95 1966 ms | cost/item $0.001377
+
+GATE (gate-v1): FAIL
+  [OK ] json_valid_rate          1.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [OK ] score_drop              -0.0667 <= 0.02
+  [X  ] p95_latency_ratio        1.7527 <= 1.3
+  [X  ] cost_ratio              16.7927 <= 2.0
+  - p95_latency_ratio = 1.7527 không đạt <= 1.3
+  - cost_ratio = 16.7927 không đạt <= 2.0
+
+=> OVERRIDE-PROMOTED | release rel-443798d136 | candidate v3 | production hiện tại: v3
+   evidence: {'baseline': 'submission/reports/rel-443798d136-baseline.json', 'candidate': 'submission/reports/rel-443798d136-candidate.json', 'gate': 'submission/reports/rel-443798d136-gate.json'}
+[exit 0]
+
+[2026-12-12 17:58:54 +0700]
+$ python src/run.py eval --label production
+v3-hotfix.yaml [sha256:27ec50617c814150] dataset ds-f4492ddb66
+  n=20 (chấm 20, coverage 100.0%) | score 95.0% [cat 95.0%, pri 90.0%, esc 100.0%] | json_valid 100.0% | tool_err 0.0% | p95 1966 ms | cost/item $0.001377
+  report: E:\AI_InACtion\K5-Track2-DAY26-NguyenHuyThu-2A202603356-LLMOps-AgentOps-Release-Observability\submission\reports\eval-v3-hotfix-27ec5061.json
+[exit 0]
+
+[2026-12-12 17:58:58 +0700]
+$ python src/run.py rollback --to-version 2 --reason v3 làm cost/item gấp 16,8 lần và p95 gấp 1,75 lần so với v2 --ticket INC-2601
+Đã rollback: production -> v2 (release rel-cbe10323d0)
+[exit 0]
+
+Thời gian chạy lệnh rollback: 2.6 giây
+
+[2026-12-12 17:59:01 +0700]
+$ python src/run.py status
+production -> v2 sha256:3d84e3a2f3b4eb2a (release/bundles/v2.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production
+  v2 sha256:3d84e3a2f3b4eb2a logix-mini release/bundles/v2.yaml | v2: thêm định nghĩa P1/P2/P3 và điều kiện escalate (v1 chỉ đúng priority 50%, escalate 60%) <- production
+  v3 sha256:27ec50617c814150 logix-pro  release/bundles/v3-hotfix.yaml | Nâng model để tăng chất lượng phân loại
+
+Audit gần nhất:
+  2026-12-12T10:58:33+00:00 rel-c4e3e7119f INCONCLUSIVE paused             v2 -> production v1
+  2026-12-12T10:58:39+00:00 rel-feaa8dea15 PASS         promoted           v2 -> production v2
+  2026-12-12T10:58:47+00:00 rel-de880f70f0 FAIL         blocked            v3 -> production v2
+  2026-12-12T10:58:53+00:00 rel-443798d136 FAIL         override-promoted  v3 -> production v3
+  2026-12-12T10:59:01+00:00 rel-cbe10323d0 ROLLBACK     rolled-back        v2 -> production v2
+[exit 0]
+
