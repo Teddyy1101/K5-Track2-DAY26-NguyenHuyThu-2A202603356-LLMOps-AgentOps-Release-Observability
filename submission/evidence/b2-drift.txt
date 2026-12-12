@@ -1,0 +1,26 @@
+[2026-12-12 17:59:01 +0700]
+$ python src/run.py drift
+category      của bạn   cao điểm
+  giao_tre       25.0%    57.5%
+  hang_hong      40.0%     5.0%
+  sai_dia_chi    15.0%    17.5%
+  hoan_tien      15.0%    10.0%
+  khac            5.0%    10.0%
+PSI = 1.0573 -> drift
+[exit 0]
+
+[2026-12-12 17:59:02 +0700]
+$ python src/run.py eval --label production --dataset peak --out submission/reports/eval-v2-peak.json
+v2.yaml [sha256:3d84e3a2f3b4eb2a] dataset ds-f509e9e612
+  n=20 (chấm 20, coverage 100.0%) | score 86.7% [cat 85.0%, pri 90.0%, esc 85.0%] | json_valid 90.0% | tool_err 0.0% | p95 1114 ms | cost/item $0.000082
+  report: submission\reports\eval-v2-peak.json
+[exit 0]
+
+$ python scratch/psi_noise.py
+20 ticket của tôi vs 60 ticket thường: PSI = 0.1539
+60 ticket thường vs 40 ticket cao điểm: PSI = 0.4365
+cửa sổ n=20   không drift: trung vị 0.194 | p95 1.041 | p99 1.607 | tỉ lệ báo động giả ở ngưỡng 0.2: 48.2%
+cửa sổ n=50   không drift: trung vị 0.072 | p95 0.220 | p99 0.706 | tỉ lệ báo động giả ở ngưỡng 0.2: 6.3%
+cửa sổ n=100  không drift: trung vị 0.034 | p95 0.097 | p99 0.152 | tỉ lệ báo động giả ở ngưỡng 0.2: 0.1%
+cửa sổ n=200  không drift: trung vị 0.017 | p95 0.050 | p99 0.068 | tỉ lệ báo động giả ở ngưỡng 0.2: 0.0%
+cửa sổ n=500  không drift: trung vị 0.007 | p95 0.019 | p99 0.027 | tỉ lệ báo động giả ở ngưỡng 0.2: 0.0%

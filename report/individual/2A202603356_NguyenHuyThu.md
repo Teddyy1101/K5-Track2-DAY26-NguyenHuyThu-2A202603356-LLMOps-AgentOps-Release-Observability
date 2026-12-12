@@ -13,10 +13,12 @@
 
 | Example | Cần thấy | Trace id | Ảnh |
 |---|---|---|---|
-| 1 | span tool `say_hello` | [ĐIỀN] | [ĐIỀN] |
-| 2 `hello-agent-request` | tag `google-adk`, `cookbook`; metadata `example=named-trace` | [ĐIỀN] | [ĐIỀN] |
-| 3 `research-pipeline` | span `researcher` và `writer`, token từng lần gọi | [ĐIỀN] | [ĐIỀN] |
-| 4 `adk-request` | score `user-feedback` = 1 | [ĐIỀN] | [ĐIỀN] |
+| 1 | span tool `say_hello` | `4cf5d5ae51c743011e94c11a32dc3f92` | [cp1-trace-example1.png](../../submission/evidence/cp1-trace-example1.png) |
+| 2 `hello-agent-request` | tag `google-adk`, `cookbook`; metadata `example=named-trace` | `3c4ae734796767f4093c11ae2a00159c` | [cp1-trace-named.png](../../submission/evidence/cp1-trace-named.png) |
+| 3 `research-pipeline` | span `researcher` và `writer`, token từng lần gọi (researcher 20 vào / 97 ra, writer 203 vào / 38 ra) | `4ba894c940dda79a156769a1f741307a` | [cp1-trace-pipeline.png](../../submission/evidence/cp1-trace-pipeline.png) |
+| 4 `adk-request` | score `user-feedback` = 1 (NUMERIC) | `d0d5b3762baf0fc0502d70ebc024b49b` | [cp1-trace-score.png](../../submission/evidence/cp1-trace-score.png) |
+
+Trong trace Example 2, cả 5 span (invocation, agent, 2 lần gọi LLM, tool) đều mang tên `hello-agent-request` và 2 tag. Trace Example 1 không đặt attributes nên chỉ có tên mặc định `invocation [hello_app]`.
 
 **Vì sao Example 2 phải dùng `run_async()`.** `propagate_attributes` lưu tên trace, tag và metadata trong OTel context, tức là trong `contextvars` của Python. Span chỉ nhận được các giá trị đó nếu nó được tạo trong cùng context. `run_async()` chạy agent ngay trong task đang gọi nên luôn cùng context. `run()` thì tạo một thread mới với event loop riêng, và thread mới trong Python bắt đầu với `contextvars` rỗng. Khi đó span của agent không thấy tên và tag, trace sẽ mất tên.
 
@@ -37,8 +39,10 @@ Tôi đã kiểm tra lại điều này trên bản đang cài. Từ source `goo
 
 | Ticket | Nội dung | Đáp án | v1 trả lời | Trace id |
 |---|---|---|---|---|
-| T033 | Điện thoại hỏng do ướt, 4.500.000 đồng, khách VIP | P1, escalate | P3, không escalate | [ĐIỀN] |
-| T021 | Tủ lạnh mini vỡ, 11.500.000 đồng | P1, escalate | P3, escalate | [ĐIỀN] |
+| T033 | Điện thoại hỏng do ướt, 4.500.000 đồng, khách VIP | P1, escalate | P3, không escalate | `c56f3cf363101318fb12cac040ac530f` |
+| T021 | Tủ lạnh mini vỡ, 11.500.000 đồng | P1, escalate | P3, escalate | `5cbc71217091a0e611fdfe26929ed617` |
+
+Ảnh lọc Langfuse theo version `v1-417e8368`: [cp2-langfuse-filter-v1.png](../../submission/evidence/cp2-langfuse-filter-v1.png).
 
 T021 còn cho thấy hai field mâu thuẫn nhau: mức ưu tiên thấp nhất nhưng vẫn chuyển cấp.
 
@@ -50,9 +54,9 @@ Như vậy là đúng. Nếu "v1" có thể đổi nội dung thì report và tr
 
 ## 4. CP3 — Eval gate
 
-**Lần INCONCLUSIVE** (log: `submission/evidence/cp3-gate-inconclusive.txt`): so `eval --bundle release/bundles/v1.yaml --limit 10` với baseline đầy đủ. Kết quả INCONCLUSIVE, exit 2, lý do `candidate: n = 10 < min_samples = 15`. Bundle này chính là v1, nên kết quả không nói bản này xấu, chỉ nói 10 ticket là chưa đủ để kết luận.
+**Lần INCONCLUSIVE** (log: [cp3-gate-inconclusive.txt](../../submission/evidence/cp3-gate-inconclusive.txt)): so `eval --bundle release/bundles/v1.yaml --limit 10` với baseline đầy đủ. Kết quả INCONCLUSIVE, exit 2, lý do `candidate: n = 10 < min_samples = 15`. Bundle này chính là v1, nên kết quả không nói bản này xấu, chỉ nói 10 ticket là chưa đủ để kết luận.
 
-**Lần thử với `scratch/v1-temp.yaml`** (v1 với temperature 0.9, log: `submission/evidence/cp3-gate-scratch.txt`): **FAIL**, exit 1.
+**Lần thử với `scratch/v1-temp.yaml`** (v1 với temperature 0.9, log: [cp3-gate-scratch.txt](../../submission/evidence/cp3-gate-scratch.txt)): **FAIL**, exit 1.
 
 | Check | Giá trị | Ngưỡng | |
 |---|---|---|---|
@@ -92,11 +96,12 @@ Tôi rút các luật này bằng cách đối chiếu nội dung ticket với n
 
 | Action | Release id | Evidence |
 |---|---|---|
-| `paused` (coverage 75% < 90%) | [ĐIỀN] | [ĐIỀN] |
-| `promoted` (5/5 check đạt) | [ĐIỀN] | [ĐIỀN] |
+| `paused` (coverage 75% < 90%) | `rel-c4e3e7119f` | [baseline](../../submission/reports/rel-c4e3e7119f-baseline.json), [candidate](../../submission/reports/rel-c4e3e7119f-candidate.json), [gate](../../submission/reports/rel-c4e3e7119f-gate.json) |
+| `promoted` (5/5 check đạt) | `rel-feaa8dea15` | [baseline](../../submission/reports/rel-feaa8dea15-baseline.json), [candidate](../../submission/reports/rel-feaa8dea15-candidate.json), [gate](../../submission/reports/rel-feaa8dea15-gate.json) |
 
-- Link PR có check `eval-gate` xanh: [ĐIỀN]
-- So trace trên cùng ticket **T033**: v1 [ĐIỀN] trả về P3, không escalate. v2 [ĐIỀN] trả về P1, escalate, đúng đáp án.
+- Log đầy đủ: [cp4-release.txt](../../submission/evidence/cp4-release.txt)
+- Link PR có check `eval-gate` xanh: [ĐIỀN link PR v2], ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png)
+- So trace trên cùng ticket **T033**: v1 `9c9338b5836b03c20d0134b2c87c66a7` trả về P3, không escalate. v2 `55c9468de98301dadd6d19a37a66bdf4` trả về P1, escalate, đúng đáp án. Ảnh: [cp4-trace-v1-vs-v2.png](../../submission/evidence/cp4-trace-v1-vs-v2.png)
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
@@ -106,11 +111,13 @@ Tôi rút các luật này bằng cách đối chiếu nội dung ticket với n
 
 | Giờ | Sự kiện | Release id |
 |---|---|---|
-| [ĐIỀN] | Nhận hotfix "Nâng model để tăng chất lượng phân loại"; PR đỏ | — |
-| [ĐIỀN] | Gate FAIL, `blocked`, production vẫn là v2 | [ĐIỀN] |
-| [ĐIỀN] | Sales ép lên, `override-promoted`, production = v3 | [ĐIỀN] |
-| [ĐIỀN] | `eval --label production` xác nhận cost và latency tăng | — |
-| [ĐIỀN] | `rolled-back`, production = v2 | [ĐIỀN] |
+| 17:58:40 | Nhận hotfix "Nâng model để tăng chất lượng phân loại"; lệnh `ci` trên máy ra FAIL | — |
+| 17:58:47 | Gate FAIL, `blocked`, production vẫn là v2 | `rel-de880f70f0` |
+| 17:58:53 | Sales ép lên, `override-promoted`, production = v3 | `rel-443798d136` |
+| 17:58:54 | `eval --label production` xác nhận cost và latency tăng | — |
+| 17:59:01 | `rolled-back`, production = v2 | `rel-cbe10323d0` |
+
+v3 giữ nhãn production trong 8 giây, vì đây là diễn tập và các lệnh chạy liền nhau. PR của hotfix được mở sau chuỗi lệnh này. Log đầy đủ: [cp5-incident.txt](../../submission/evidence/cp5-incident.txt).
 
 **Thay đổi trong hotfix** (`diff` với v2): chỉ một trường, `model: logix-mini` → `logix-pro`. Digest đổi từ `3d84e3a2f3b4eb2a` thành `27ec50617c814150`. Commit message chỉ nói về chất lượng, không nhắc tới chi phí hay độ trễ.
 
@@ -119,25 +126,25 @@ Tôi rút các luật này bằng cách đối chiếu nội dung ticket với n
 | Bước | Bằng chứng |
 |---|---|
 | Trường bị đổi | `model` (diff ở trên) |
-| Trace T033 | v2: 904 ms, $0.000084 ([ĐIỀN]). Hotfix: 1749 ms, $0.001395 ([ĐIỀN]). Hai bản trả lời giống nhau, đều đúng |
-| Trace T016 | v2: 1122 ms, $0.000082 ([ĐIỀN]). Hotfix: 1970 ms, $0.001375 ([ĐIỀN]). Hai bản trả lời giống nhau, đều đúng |
+| Trace T033 | v2: 904 ms, $0.000084 (`aa57f2db9eb17fc2683f23e9551d3d4a`). Hotfix: 1749 ms, $0.001395 (`55e4eb839fbf0c52bf43a765ed69f707`, ảnh [cp5-trace-hotfix-1.png](../../submission/evidence/cp5-trace-hotfix-1.png)). Hai bản trả lời giống nhau, đều đúng |
+| Trace T016 | v2: 1122 ms, $0.000082 (`2bf3c0de9ed2e22971cb5d0d20b14ba1`). Hotfix: 1970 ms, $0.001375 (`ef9aea9255b389e2d018399ff5fca27a`, ảnh [cp5-trace-hotfix-2.png](../../submission/evidence/cp5-trace-hotfix-2.png)). Hai bản trả lời giống nhau, đều đúng |
 | Check hỏng | `p95_latency_ratio` = 1,7527 > 1,3 (1122 → 1966 ms); `cost_ratio` = 16,7927 > 2,0 ($0.000082 → $0.001377) |
 | Check vẫn đạt | `json_valid` 100%; `tool_error` 0%; `score_drop` = −0,0667, tức score **tăng** từ 88,3% lên 95,0% |
 
-Hai trace trên cho thấy vấn đề rõ nhất: cùng câu trả lời nhưng trả gấp khoảng 17 lần tiền và chờ lâu hơn khoảng 0,85 giây. Độ trễ ở đây là giá trị mô phỏng, nằm trong metadata `latency_ms_simulated` của trace.
+Hai trace trên cho thấy vấn đề rõ nhất: cùng câu trả lời nhưng trả gấp khoảng 17 lần tiền và chờ lâu hơn khoảng 0,85 giây. Độ trễ ở đây là giá trị mô phỏng, nằm trong metadata `latency_ms_simulated` của trace. Các trace này lọc được theo version `cand-27ec5061`. Sau override, trace của bản đang chạy mang version `v3-27ec5061`, ví dụ T033 `27853dec87b38d03c588d658da707009`.
 
 **Tác động.** Nếu giữ v3, mỗi 1 triệu ticket tốn khoảng 1377 USD thay vì 82 USD (giá giả lập của lab). Đổi lại đúng thêm 4 trên 60 field được chấm.
 
 **Nếu policy chỉ có ngưỡng tuyệt đối thì có bắt được không? Không.** Policy `gate-v1` có hai ngưỡng tuyệt đối, và hotfix qua cả hai: `json_valid_rate` 100% (≥ 95%) và `tool_error_rate` 0% (≤ 5%). Thêm một ngưỡng score tuyệt đối cũng không giúp gì vì score của hotfix cao hơn production. Chỉ hai check so với baseline bắt được lỗi này.
 
-**Override:** tên `emergency-promotion-v1`, reason và ticket: [ĐIỀN]. Override nên được kiểm soát như sau:
+**Override:** tên `emergency-promotion-v1`, reason "Sales yêu cầu phát hành trong tối nay; chấp nhận cost và p95 vượt policy tạm thời, rollback ngay sau khi quan sát", ticket INC-2601. Override nên được kiểm soát như sau:
 
 - Người duyệt khác người yêu cầu. Hiện CLI chỉ kiểm reason và ticket không rỗng, nên một người vẫn tự làm được hết.
 - Có thời hạn: quá hạn mà chưa có bản PASS thì tự rollback.
 - Gắn với một digest cụ thể, và tự mở việc theo dõi sau sự cố.
 - Đếm số lần override mỗi tháng. Override nhiều nghĩa là ngưỡng hoặc quy trình đang sai.
 
-**Rollback:** `python src/run.py rollback --to-version 2 --reason ... --ticket ...`, mất [ĐIỀN] giây. Chỉ cần số version đích, lý do và ticket. Nhanh hơn rollback code vì v2 đã có sẵn trong registry và đã qua gate, nên chỉ phải dời nhãn `production`; rollback code phải revert, review, build rồi deploy lại.
+**Rollback:** `python src/run.py rollback --to-version 2 --reason "v3 làm cost/item gấp 16,8 lần và p95 gấp 1,75 lần so với v2" --ticket INC-2601`, mất 2,6 giây kể cả việc dời nhãn trên Langfuse. Chỉ cần số version đích, lý do và ticket. Nhanh hơn rollback code vì v2 đã có sẵn trong registry và đã qua gate, nên chỉ phải dời nhãn `production`; rollback code phải revert, review, build rồi deploy lại.
 
 **Phòng ngừa:**
 
@@ -146,7 +153,7 @@ Hai trace trên cho thấy vấn đề rõ nhất: cùng câu trả lời nhưng
 3. Bắt buộc check `eval-gate` xanh trong branch protection, vì check đỏ mà không bắt buộc thì vẫn merge được.
 4. Nếu cần chất lượng của `logix-pro`, chỉ chuyển các ticket khó sang model này và chạy canary trước.
 
-- Link PR có check `eval-gate` đỏ: [ĐIỀN]
+- Link PR có check `eval-gate` đỏ: [ĐIỀN link PR v3-hotfix], ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png)
 
 ## 7. Bonus
 
@@ -165,14 +172,14 @@ Tôi đã sửa `assign` thành bốc thăm lại mỗi lượt để thử: tes
 
 ### B2 — Drift
 
-PSI = **1,0573 → `drift`** (log: `submission/evidence/b2-drift.txt`). `giao_tre` tăng từ 25% lên 57,5%, `hang_hong` giảm từ 40% xuống 5%.
+PSI = **1,0573 → `drift`** (log: [b2-drift.txt](../../submission/evidence/b2-drift.txt)). `giao_tre` tăng từ 25% lên 57,5%, `hang_hong` giảm từ 40% xuống 5%.
 
 | v2 (cùng bundle) | score | category | priority | escalate | json_valid |
 |---|---|---|---|---|---|
 | Dữ liệu thường | 88,3% | 90% | 80% | 95% | 100% |
 | Cao điểm (`submission/reports/eval-v2-peak.json`) | 86,7% | 85% | 90% | 85% | **90%** |
 
-**Metric có đổi dù bundle không đổi.** Score tổng chỉ giảm 1,6 điểm, nhưng từng phần đổi nhiều hơn: escalate giảm 10 điểm, priority tăng 10 điểm. `json_valid` xuống 90%, dưới ngưỡng 95% của policy, do 2 ticket P012 và P015 trả JSON hỏng. Với 20 ticket thì mỗi ticket là 5 điểm. Trên đủ 40 ticket cao điểm, `json_valid` là 95% và score vẫn 86,7%. Vì vậy tôi chưa kết luận drift làm hỏng JSON, chỉ coi đó là tín hiệu cần theo dõi.
+**Metric có đổi dù bundle không đổi.** Score tổng chỉ giảm 1,6 điểm, nhưng từng phần đổi nhiều hơn: escalate giảm 10 điểm, priority tăng 10 điểm. `json_valid` xuống 90%, dưới ngưỡng 95% của policy, do 2 ticket trả JSON hỏng, thiếu dấu nháy ở `priority`: P012 `fee1ea028c338aa9901580925b56c1c7` và P015 `d1c5ac7a8879e8b3e70bbe7e804bedbf`. Với 20 ticket thì mỗi ticket là 5 điểm. Trên đủ 40 ticket cao điểm, `json_valid` là 95% và score vẫn 86,7%. Vì vậy tôi chưa kết luận drift làm hỏng JSON, chỉ coi đó là tín hiệu cần theo dõi.
 
 **Ngưỡng cảnh báo đề xuất.** Tôi đo xem PSI tự dao động bao nhiêu khi *không* có drift, bằng cách rút lặp 2.000 lần từ bộ ticket thường (`scratch/psi_noise.py`):
 
@@ -197,7 +204,7 @@ Với cửa sổ 20 ticket, ngưỡng 0,2 gần như vô dụng: PSI 1,0573 củ
 | `py -3.11` báo `Unable to create process` | Launcher trỏ tới bản Python 3.11 không còn trên máy | Dùng Python 3.12.6 (đề yêu cầu 3.10 trở lên) |
 | Report `--limit 10` có thể ghi đè report baseline | Tên file mặc định chỉ gồm tên bundle và digest, nên hai lần eval v1 trùng tên | Đặt `--out` riêng cho lần `--limit 10` và lần `--dataset peak` |
 | Kết quả `run()` khác điều đề bài mô tả | ADK 2.16.1 tự chép context sang thread mới | Đọc source, viết thử nghiệm so hai cách (mục 2) |
-| [ĐIỀN: lỗi gặp khi chạy thật với Gemini, Langfuse, GitHub, nếu có] | | |
+| Gọi API trace của Langfuse để lấy trace id báo lỗi, API score trả về 410 | Langfuse Cloud đã bỏ các endpoint cũ từ 16/11/2026 | Dùng `/api/public/v2/observations` và `/api/public/v3/scores` |
 
 ## 9. Tự đánh giá
 
