@@ -103,7 +103,7 @@ Tôi rút các luật này bằng cách đối chiếu nội dung ticket với n
 
 - Log đầy đủ: [cp4-release.txt](../../submission/evidence/cp4-release.txt)
 - Link PR có check `eval-gate` xanh: [ĐIỀN link PR v2], ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png)
-- So trace trên cùng ticket **T033**: v1 `9c9338b5836b03c20d0134b2c87c66a7` trả về P3, không escalate. v2 `55c9468de98301dadd6d19a37a66bdf4` trả về P1, escalate, đúng đáp án. Ảnh: [cp4-trace-v1-vs-v2.png](../../submission/evidence/cp4-trace-v1-vs-v2.png)
+- So trace trên cùng ticket **T033**: v1 `9c9338b5836b03c20d0134b2c87c66a7` trả về P3, không escalate. v2 `55c9468de98301dadd6d19a37a66bdf4` trả về P1, escalate, đúng đáp án. Ảnh: [v1](../../submission/evidence/cp4-trace-v1.png), [v2](../../submission/evidence/cp4-trace-v2.png)
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
