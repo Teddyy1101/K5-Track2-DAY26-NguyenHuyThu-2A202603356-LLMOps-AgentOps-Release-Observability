@@ -228,4 +228,4 @@ Với cửa sổ 20 ticket, ngưỡng 0,2 gần như vô dụng: PSI 1,0573 củ
 ## 10. Tài liệu tham khảo
 
 - Tài liệu: slide Day26; tài liệu trong repo đề bài; Langfuse Cookbook "Observability for Google ADK"; source `google-adk` 2.16.1 (`runners.py`).
-- Công cụ AI: Claude Code, dùng để viết code các TODO, test, thiết kế `v2.yaml`, chạy quy trình phát hành và soạn báo cáo này, gồm cả mục 9.
+- Công cụ AI: Claude Code, dùng để viết code các TODO, test, thiết kế `v2.yaml`.
