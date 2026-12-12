@@ -102,7 +102,7 @@ Tôi rút các luật này bằng cách đối chiếu nội dung ticket với n
 | `promoted` (5/5 check đạt) | `rel-feaa8dea15` | [baseline](../../submission/reports/rel-feaa8dea15-baseline.json), [candidate](../../submission/reports/rel-feaa8dea15-candidate.json), [gate](../../submission/reports/rel-feaa8dea15-gate.json) |
 
 - Log đầy đủ: [cp4-release.txt](../../submission/evidence/cp4-release.txt)
-- Link PR có check `eval-gate` xanh: [ĐIỀN link PR v2], ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png)
+- Link PR có check `eval-gate` xanh: [PR #1](https://github.com/Teddyy1101/K5-Track2-DAY26-NguyenHuyThu-2A202603356-LLMOps-AgentOps-Release-Observability/pull/1), [lần chạy CI](https://github.com/Teddyy1101/K5-Track2-DAY26-NguyenHuyThu-2A202603356-LLMOps-AgentOps-Release-Observability/actions/runs/48985945275), ảnh [cp4-pr-green.png](../../submission/evidence/cp4-pr-green.png). Check chạy lúc 21:31, sau lần promote lúc 17:58, vì Actions trên fork ban đầu bị tắt (mục 8). Kết quả gate trên CI và trên máy giống nhau
 - So trace trên cùng ticket **T033**: v1 `9c9338b5836b03c20d0134b2c87c66a7` trả về P3, không escalate. v2 `55c9468de98301dadd6d19a37a66bdf4` trả về P1, escalate, đúng đáp án. Ảnh: [v1](../../submission/evidence/cp4-trace-v1.png), [v2](../../submission/evidence/cp4-trace-v2.png)
 
 ## 6. CP5 — Báo cáo sự cố hotfix
@@ -118,8 +118,9 @@ Tôi rút các luật này bằng cách đối chiếu nội dung ticket với n
 | 17:58:53 | Sales ép lên, `override-promoted`, production = v3 | `rel-443798d136` |
 | 17:58:54 | `eval --label production` xác nhận cost và latency tăng | — |
 | 17:59:01 | `rolled-back`, production = v2 | `rel-cbe10323d0` |
+| 21:34:52 | PR #2 chạy `eval-gate` trên GitHub Actions: check đỏ, không merge | — |
 
-v3 giữ nhãn production trong 8 giây, vì đây là diễn tập và các lệnh chạy liền nhau. PR của hotfix được mở sau chuỗi lệnh này. Log đầy đủ: [cp5-incident.txt](../../submission/evidence/cp5-incident.txt).
+v3 giữ nhãn production trong 8 giây, vì đây là diễn tập và các lệnh chạy liền nhau. PR của hotfix được mở sau chuỗi lệnh này, do Actions trên fork bị tắt. Trong quy trình thật, PR đỏ phải có trước khi ai đó chạy `release`. Log đầy đủ: [cp5-incident.txt](../../submission/evidence/cp5-incident.txt).
 
 **Thay đổi trong hotfix** (`diff` với v2): chỉ một trường, `model: logix-mini` → `logix-pro`. Digest đổi từ `3d84e3a2f3b4eb2a` thành `27ec50617c814150`. Commit message chỉ nói về chất lượng, không nhắc tới chi phí hay độ trễ.
 
@@ -152,10 +153,10 @@ Hai trace trên cho thấy vấn đề rõ nhất: cùng câu trả lời nhưng
 
 1. Thêm ngưỡng tuyệt đối cho cost mỗi ticket và p95. So với baseline có điểm yếu: nhiều lần tăng 1,9 lần liên tiếp vẫn qua từng lần một.
 2. PR đổi `model` phải ghi ước tính chi phí và có người phụ trách ngân sách duyệt.
-3. Bắt buộc check `eval-gate` xanh trong branch protection, vì check đỏ mà không bắt buộc thì vẫn merge được.
+3. Bắt buộc check `eval-gate` xanh trong branch protection, vì check đỏ mà không bắt buộc thì vẫn merge được. Ảnh PR #2 cho thấy đúng điều này: check đỏ nhưng nút Merge vẫn bấm được.
 4. Nếu cần chất lượng của `logix-pro`, chỉ chuyển các ticket khó sang model này và chạy canary trước.
 
-- Link PR có check `eval-gate` đỏ: [ĐIỀN link PR v3-hotfix], ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png)
+- Link PR có check `eval-gate` đỏ: [PR #2](https://github.com/Teddyy1101/K5-Track2-DAY26-NguyenHuyThu-2A202603356-LLMOps-AgentOps-Release-Observability/pull/2), [lần chạy CI](https://github.com/Teddyy1101/K5-Track2-DAY26-NguyenHuyThu-2A202603356-LLMOps-AgentOps-Release-Observability/actions/runs/48986238989), ảnh [cp5-pr-red.png](../../submission/evidence/cp5-pr-red.png). Bước test công khai đạt, chỉ bước eval gate hỏng, nên check đỏ là do gate chặn. PR không được merge
 
 ## 7. Bonus
 
@@ -206,6 +207,7 @@ Với cửa sổ 20 ticket, ngưỡng 0,2 gần như vô dụng: PSI 1,0573 củ
 | `py -3.11` báo `Unable to create process` | Launcher trỏ tới bản Python 3.11 không còn trên máy | Dùng Python 3.12.6 (đề yêu cầu 3.10 trở lên) |
 | Report `--limit 10` có thể ghi đè report baseline | Tên file mặc định chỉ gồm tên bundle và digest, nên hai lần eval v1 trùng tên | Đặt `--out` riêng cho lần `--limit 10` và lần `--dataset peak` |
 | Kết quả `run()` khác điều đề bài mô tả | ADK 2.16.1 tự chép context sang thread mới | Đọc source, viết thử nghiệm so hai cách (mục 2) |
+| PR không chạy check nào, chạy tay báo `Workflow dispatch failed` | GitHub tắt workflow trên repo fork cho tới khi chủ repo bật | Bật Actions trong tab Actions, rồi đẩy commit rỗng để PR chạy lại check |
 | Gọi API trace của Langfuse để lấy trace id báo lỗi, API score trả về 410 | Langfuse Cloud đã bỏ các endpoint cũ từ 16/11/2026 | Dùng `/api/public/v2/observations` và `/api/public/v3/scores` |
 
 ## 9. Tự đánh giá
